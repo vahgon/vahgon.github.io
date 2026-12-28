@@ -1,11 +1,15 @@
+// Plain grey on near-black; accents tinted with --hue from _light_dark.scss.
 :root {
-  --dark-bg: #000000;
-  --dark-text: #E3F2FD;
-  --dark-header: #c1abeb;
+  --dark-bg: #111;
+  --dark-text: #d6d6d6;
+  --dark-muted: #8a8a8a;
+  --dark-header: oklch(.8 .1 var(--hue));
 
-  --dark-emphasis: #121212;
+  --dark-emphasis: oklch(.185 .014 var(--hue));
 
-  --dark-primary: #d899dd;
-  --dark-secondary: #ff99c9;
-  --dark-tertiary: #ffa3aa;
+  --dark-border: oklch(.36 .03 var(--hue));
+
+  --dark-primary: oklch(.78 .14 var(--hue));
+  --dark-secondary: oklch(.8 .12 calc(var(--hue) + 25));
+  --dark-tertiary: oklch(.82 .1 calc(var(--hue) + 50));
 }

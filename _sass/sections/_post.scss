@@ -1,52 +1,19 @@
-.blog-post {
-  display: flex;
-  flex-flow: column nowrap;
+@use '../base/vars' as v;
 
-  p {
-    margin-bottom: 1rem;
-  }
+.post-header {
+  --name-width: 6ch; // "Date:" and a space
 
-  h2 {
-  }
-}
+  margin-bottom: v.$line * 2;
 
-.post-info {
-  display: flex;
-  flex-flow: column nowrap;
-  margin-bottom: calc(var(--spacing) * 6);
-
+  // the one place with larger text; the underline and date keep the normal size
   h1 {
-    width: fit-content;
-    margin-top: 3rem;
-  }
+    margin-bottom: 0;
+    font-size: 1.5rem;
+    line-height: v.$line * 1.5;
 
-  time {
-    margin-top: calc(var(--spacing) * 2);
-    align-content: center;
-    position: relative;
-    font-size: .8rem;
-    color: var(--color-primary);
-  }
-}
-
-// shiki code block
-pre {
-  margin-top: min(95%, 2rem);
-  margin-bottom: min(95%, 2rem);
-  padding: 1em;
-  border: 1px solid light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
-  border-radius: 8px;
-  overflow-x: scroll;
-}
-
-code {
-  font-size: clamp(.8rem, 1vw + .25rem, .9rem) !important;
-  font-family: var(--code-font) !important;
-  line-height: 1.5rem;
-}
-
-@media screen and (max-width: 657px) {
-  .blog-post {
-    margin: 0 2rem;
+    &::after {
+      font-size: .875rem;
+      line-height: v.$line;
+    }
   }
 }

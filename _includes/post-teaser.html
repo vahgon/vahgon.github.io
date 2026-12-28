@@ -1,0 +1,5 @@
+{%- assign post = include.post -%}
+<li class="post-teaser" data-url="{{ post.url | relative_url }}" data-title="{{ post.title | escape }}" data-tags="{{ post.tags | jsonify | escape }}">
+  <span class="title"><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></span>
+  <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m-%d-%Y" }}</time>
+</li>

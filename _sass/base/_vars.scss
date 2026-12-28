@@ -2,9 +2,10 @@
 
 @use 'sass:map';
 
-$font-base: 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace !default;
-$font-header: 'Roboto Condenced', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace !default;
-$font-code: 'Fira Code', 'Cascadia Code', 'Source Code Pro', monospace !default;
+// whatever the browser itself uses for plain text
+$font-base: ui-monospace, monospace !default;
+$font-header: $font-base !default;
+$font-code: $font-base !default;
 
 $breakpoints: (
   sm: 40rem,
@@ -15,3 +16,17 @@ $breakpoints: (
 );
 
 $spacing: .25rem;
+
+// one line of text; every vertical distance is a multiple of it
+$line: 1.25rem;
+
+// Content sits in a centred column, except for the logo and intro on the home
+// page, which are aligned left with the navbar.
+// $measure is for the home page's two lists, $prose for everything else, like
+// a text file wrapped at 72 characters.
+$measure: 112ch;
+
+// pulls the navbar in from the window edges on wide screens; the home page
+// starts at the same left edge
+$inset: clamp(0px, 10vw - 5rem, 7rem);
+$prose: 72ch;

@@ -1,104 +1,150 @@
-.site-posts {
-  display: flex;
-  margin-top: 3rem;
-  flex-flow: column nowrap;
-  width: 100%;
+@use '../base/vars' as v;
+@use '../elements/text' as t;
 
-  h2 {
-    display: flex;
-    margin: 0 0 2rem 0;
-  }
+// heading on the left, search on the same line at the right, tags below both
+.blog-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
 }
 
-.site-posts .post-list {
-  display: flex;
-  flex-flow: column nowrap;
-  align-self: center;
-  width: 100%;
+.post-filter {
+  display: contents;
 
-  > :not(:first-child) {
-    margin-top: 1.5rem;
+  label {
+    display: flex;
+    justify-self: end;
+    gap: 1ch;
+    width: min(32ch, 100% - 3ch);
   }
 
-  .post-teaser {
+  input {
+    flex: 1;
     min-width: 0;
-    position: relative;
-    display: flex;
-    flex-flow: row nowrap;
-    border-radius: 7px;
-    padding: calc(var(--spacing));
+    height: v.$line;
+    appearance: none;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    caret-color: var(--color-primary);
+    caret-shape: block;
 
-    h4 {
-      all: unset;
-      display: block;
-      flex: 0 0 auto;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: clamp(.8rem, .9vw + .1rem, 2rem);
-      font-weight: 600;
-      margin-right: .5rem;
+    // an empty field looks like a blank on a form
+    &:placeholder-shown,
+    &:not(:focus) {
+      box-shadow: inset 0 -1px var(--color-muted);
     }
 
-    a {
-      min-width: 0;
-      
-      &:link {
-      }
-
-      &:visited {
-      }
-    }
-
-    .post-info {
-      display: flex;
-      flex-flow: row nowrap;
-      flex: 0 0 auto;
-      align-items: center;
-      justify-items: center;
-      margin: 0 0 0 auto;
-      font-size: clamp(.7rem, .5vw + .25rem, 3rem);
-      color: var(--color-text);
-      font-style: oblique;
-      position: relative;
-
-      time {
-        display: flex;
-        position: relative;
-        margin: 0;
-        margin-right: auto;
-        font-size: inherit;
-        color: inherit;
-      }
-
-      .ttr {
-        width: fit-content;
-        display: flex;
-        flex: 0 0 auto;
-        font-family: var(--base-font);
-        font-size: inherit;
-        color: rgb(from var(--color-text) / 30%);
-      }
-
-      .separator {
-        display: flex;
-        height: clamp(1px, .1vw + 0rem, 5px);
-        width: clamp(.4rem, .5vw + .3rem, 1rem);
-        border-radius: 8px;
-        align-content: center;
-        justify-content: center;
-        background-color: var(--color-tertiary);
-        margin: 0 clamp(.8rem, .5vw + .25rem, 2rem);
-      }
+    &:focus {
+      box-shadow: inset 0 -1px var(--color-primary);
     }
   }
 }
 
-@media screen and (max-width: 400px) {
-  .ttr,
-  .separator {
-    visibility: hidden;
-    display: none;
+.post-filter .tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 1ch;
+  margin-bottom: v.$line;
+
+  &::before {
+    content: "tags:";
+    width: 5ch;
+  }
+
+  button {
+    appearance: none;
+    padding: 0 .5ch;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-pressed="true"] {
+      outline: none;
+      background-color: var(--color-primary);
+      color: var(--color-bg);
+    }
+  }
+}
+
+$half: v.$line * .5;
+$ink: linear-gradient(var(--color-muted) 0 0) no-repeat;
+
+// a blank line between posts; hidden ones leave no gap
+.post-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: v.$line;
+}
+
+// Table of contents: title, dot leader, date. The further lines of a long title
+// hang from the first one, like in `tree`, and the last one gets the date:
+//
+//   A title that is too long for
+//   └─ one line ................. 01-01-2026
+//
+// The branch is drawn, because box-drawing characters leave gaps in some fonts.
+.post-teaser {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1ch;
+
+  &::before {
+    content: t.repeat(".") / "";
     position: absolute;
+    inset: auto 11ch 0 0;
+    height: v.$line;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--color-muted);
+    direction: rtl; // so that the dots line up between rows
+  }
+
+  .title {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0 2ch 0 3ch; // on the right, room for a few dots
+    text-indent: -3ch;
+
+    // Has no height unless there is a second line; starts a little below
+    // the underline of the first, so that the two don't touch. The background covers the dots to the left of the title.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto auto 0 0;
+      width: 3ch;
+      height: min(100% - #{v.$line}, (100% - #{v.$line}) * 100);
+      background:
+        $ink left .5ch bottom #{$half} / 1px calc(100% - #{$half} - 4px),
+        $ink left .5ch bottom #{$half} / 1.5ch 1px,
+        var(--color-bg);
+    }
+  }
+
+  // covers the leader behind it, plus one character; only the middle of each
+  // line, so that the underline of the line above stays visible
+  a {
+    position: relative;
+    z-index: 1;
+    padding-right: 1ch;
+    background: linear-gradient(var(--color-bg) 0 0) 0 62% / 100% 60% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-primary) content-box;
+    }
+  }
+
+  time {
+    flex: none;
   }
 }

@@ -1,0 +1,36 @@
+// made by assets/js/copy.js
+.icon-button {
+  appearance: none;
+  position: relative;
+  display: block;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    color: var(--color-primary);
+  }
+
+  // easier to hit
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px -.5ch;
+  }
+
+  svg {
+    display: block;
+    width: .75rem;
+    height: .75rem;
+  }
+
+  // unscaled, or its two strokes are not equally thick
+  .close {
+    width: 11px;
+    height: 11px;
+    stroke-linecap: square;
+  }
+}

@@ -1,64 +1,36 @@
 @use '../base/vars' as v;
 
-.grid [id="banner"] {
-  position: sticky;
-  display: grid;
-  grid-area: banner;
-  top: 0;
-  color: var(--color-primary);
-  background: linear-gradient(0deg, transparent 0%, var(--color-bg) 100%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 999;
-}
+[id="banner"] {
+  margin-bottom: v.$line * 2;
 
-.banner-content {
-  position: relative;
-  display: flex;
-  width: min(88%, 50rem);
-  margin-top: calc(var(--spacing) * 6);
-  margin-bottom: calc(var(--spacing) * 4);
-  justify-self: center;
-
-  .title {
-    font-family: var(--code-font);
-    font-size: clamp(1rem, 1vw + .25rem, 1.5rem);
-    font-weight: 600;
-    color: inherit;
-
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-  }
-}
-
-.nav-list {
-  margin-left: auto;
-  display: flex;
-  flex: 0 0 auto;
-  list-style: none;
-  font-size: clamp(0.8rem, 0.6vw + .25rem, 1.1rem);
-  align-self: center;
-
-  :not(:last-child) {
-    margin-right: calc(var(--spacing) * 5);
+  nav {
+    display: flex;
+    align-items: baseline;
+    gap: 2ch;
+    padding: 0 v.$inset;
   }
 
-  li > a {
+  a {
+    --box: var(--color-primary);
+
     text-decoration: none;
-    font-style: italic;
-    color: inherit;
   }
 
-  .curr-page {
-    color: var(--color-primary);
-    text-decoration: underline;
+  // site name on the left, sections on the right
+  a:first-child {
+    margin-right: auto;
   }
-}
 
-.head-divide {
-  background-image:
-    linear-gradient(to right, transparent, var(--color-primary), transparent);
-  height: 1px;
+  // the current page has the same box as a hovered link, in the colour of text
+  [aria-current] {
+    --box: var(--color-text);
+  }
+
+  a:hover,
+  a:focus-visible,
+  [aria-current] {
+    background-color: var(--box);
+    color: var(--color-bg);
+    box-shadow: -.5ch 0 var(--box), .5ch 0 var(--box);
+  }
 }

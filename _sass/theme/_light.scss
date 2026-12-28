@@ -1,11 +1,15 @@
+// Black on white; accents tinted with --hue from _light_dark.scss.
 :root {
-  --light-bg: #839bf3;
-  --light-text: #000000;
-  --light-header: #000000;
+  --light-bg: #fff;
+  --light-text: #111;
+  --light-muted: #666;
+  --light-header: oklch(.3 .12 var(--hue));
 
-  --light-emphasis: #778CDA;
+  --light-emphasis: oklch(.97 .011 var(--hue));
 
-  --light-primary: #F383D3;
-  --light-secondary: #f3839b;
-  --light-tertiary: #db83f3;
+  --light-border: oklch(.8 .04 var(--hue));
+
+  --light-primary: oklch(.5 .21 var(--hue));
+  --light-secondary: oklch(.53 .19 calc(var(--hue) + 25));
+  --light-tertiary: oklch(.53 .16 calc(var(--hue) + 50));
 }

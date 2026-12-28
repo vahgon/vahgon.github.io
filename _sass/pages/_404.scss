@@ -1,0 +1,21 @@
+// alone in the middle of the space between navbar and footer
+.not-found {
+  width: auto;
+  margin: 0;
+  font-size: min(2rem, 8vw);
+  line-height: 1.25;
+  text-align: center;
+
+  &::after {
+    content: none;
+  }
+}
+
+[id="page"]:has(> .not-found) {
+  margin-block: auto;
+}
+
+// or it would take a share of the space
+[id="page"]:has(> .not-found) + [id="footer"] {
+  margin-top: 0;
+}
