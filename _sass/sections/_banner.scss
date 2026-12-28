@@ -68,11 +68,12 @@
     --row: #{v.$line * 2.5}; // their height
 
     position: fixed;
-    inset: 0 0 0 auto;
+    inset: 0 0 auto auto;
     z-index: 0;
     display: flex;
     flex-direction: column;
     width: var(--menu);
+    height: 100svh; // like #site, whatever the bars of the browser do
     padding: 0 v.$page-side (v.$line * .5);
     background-color: var(--color-bg);
     overflow: hidden auto;
@@ -273,7 +274,7 @@
 // text.
 [id="menu-hint"] {
   position: fixed;
-  top: 50dvh;
+  top: 50svh;
   right: 1.25rem; // clear of the scrollbar
   z-index: 2;
   translate: 0 -50%;

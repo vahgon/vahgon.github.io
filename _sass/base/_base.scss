@@ -44,7 +44,9 @@ body {
 [id="site"] {
   display: flex;
   flex-flow: column nowrap;
-  min-height: 100dvh; // keeps the footer at the bottom of short pages
+  // Keeps the footer at the bottom of short pages. svh is the height while the bars of a
+  // phone's browser are shown; dvh would resize the page whenever they come and go.
+  min-height: 100svh;
   padding: (var.$line * 1.5) var.$page-side;
 }
 
