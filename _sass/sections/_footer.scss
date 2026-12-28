@@ -1,78 +1,53 @@
+@use '../base/mixin' as m;
+@use '../base/vars' as v;
+
 [id="footer"] {
-  height: 2rem;
-  width: 100%;
-  align-content: center;
-
-  :first-child {
-    width: 75%;
-    margin: auto;
-  }
-}
-
-.footer-icon {
-  display: flex;
-  height: clamp(15px, 1vh + 1em, 300px);
-  padding-right: .25rem;
-
-  [id="github"] {
-    fill: var(--color-text);
-  }
-
-  [id="linkedin"] {
-    fill: var(--color-text);
-  }
-}
-
-.cc {
+  margin-top: auto;
+  padding-top: v.$line * 3;
   text-align: center;
-  font-size: clamp(.6rem, .6vw + .25rem, .9rem);
-  letter-spacing: -.1em;
 
-  :not(strong) {
-    font-size: clamp(.5rem, .5vw + .25rem, .8rem);
-    font-weight: 400;
-    color: color-mix(in srgb, currentColor, transparent 20%);
+  // copies the address, see copy.js; looks like the links in _base.scss
+  button.email {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    text-decoration: underline 1px;
+    text-underline-offset: .2em;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: var(--color-primary);
+      color: var(--color-bg);
+      text-decoration: none;
+    }
+
+    // plain text while it says "copied to clipboard", also under the cursor
+    &.copied {
+      background: none;
+      color: inherit;
+      text-decoration: none;
+      cursor: default;
+    }
   }
-}
 
-.contact {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-
-  .section {
+  dl {
     display: flex;
-    letter-spacing: -.1vw;
-    font-size: clamp(.6rem, 1vw + .3rem, .9rem);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 3ch;
+    margin-top: v.$line;
 
-    &.email {
-      width: fit-content;
-    }
-
-    &.socials {
+    @include m.for-size(md) {
       flex-flow: column nowrap;
-      list-style: none;
-      width: fit-content;
-
-      li:not(:last-child) {
-        margin-bottom: .8rem;
-      }
-
-      .info-container {
-        display: flex;
-        flex-flow: row nowrap;
-        align-items: center;
-        text-decoration: none;
-        color: inherit;
-
-        :visited {
-          color: inherit;
-        }
-
-        :link {
-          color: inherit;
-        }
-      }
     }
+  }
+
+  dt,
+  dd {
+    display: inline;
   }
 }

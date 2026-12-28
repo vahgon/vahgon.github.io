@@ -3,31 +3,34 @@ layout: default
 ---
 {%- if site.posts.size > 0 -%}
 <div class="site-posts">
-  <h2>{{ page.title | downcase }}</h2>
-  <ol class="post-list">
+  <div class="blog-header">
+  <h1>{{ page.title }}</h1>
+  <form class="post-filter" id="post-filter" role="search" data-index="{{ "/assets/search.json" | relative_url }}" hidden>
+    <label>search: <input type="search" name="q" autocomplete="off" spellcheck="false"></label>
+    {%- if site.tags.size > 0 -%}
+    {%- assign tag_names = "" | split: "" -%}
+    {%- for tag in site.tags -%}
+      {%- assign tag_names = tag_names | push: tag[0] -%}
+    {%- endfor -%}
+    {%- assign tag_names = tag_names | sort_natural -%}
+    <div class="tag-list" role="group" aria-label="Filter by tag">
+      <button type="button" data-tag="" aria-pressed="true">all</button>
+      {%- for name in tag_names %}
+      <button type="button" data-tag="{{ name | escape }}" aria-pressed="false">{{ name | escape }}</button>
+      {%- endfor %}
+    </div>
+    {%- endif -%}
+  </form>
+  </div>
+  <ol class="post-list" id="post-list">
     {%- for post in site.posts -%}
-    <li class="post-teaser">
-      <a href="{{ post.url | relative_url }}">
-        <h4>{{ post.title }}</h4>
-      </a>
-      <div class="post-info">
-        <time class="dt-published" datetime="{{ post.date | date_to_xmlschema }}" itemprop="datePublished">
-          {%- assign date_format = "%b %-d, %Y" -%}
-          {{ post.date | date: date_format }}
-        </time>
-        <!-- <div class="ttr"> -->
-        <!--   {%- assign word_count = post.content | number_of_words -%} -->
-        <!--   {%- if word_count > 0 -%} -->
-        <!--     {%- include reading-time.html words=word_count -%} -->
-        <!--   {%- endif -%} -->
-        <!-- </div> -->
-      </div>
-    </li>
+    {%- include post-teaser.html post=post -%}
     {%- endfor -%}
   </ol>
+  <p class="post-status" id="post-status" role="status"></p>
 </div>
+<script src="{{ "/assets/js/post-filter.js" | relative_url }}" defer></script>
 {%- else -%}
-<div style="height: 100%; display: flex; justify-content: center; align-items: center; font-style: italic;">
-  nothing here...
-</div>
+<h1>{{ page.title }}</h1>
+<p>Nothing here yet.</p>
 {%- endif -%}

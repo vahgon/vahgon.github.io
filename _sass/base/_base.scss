@@ -2,69 +2,76 @@
 
 @use 'vars' as var;
 
+// Everything is one font at one size and weight. Hierarchy comes from typed
+// characters, blank lines and indents, as it would in a .txt file.
 *,
 *::before,
 *::after {
-  scrollbar-gutter: stable both-edges;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  scroll-behavior: smooth;
+  font: inherit;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 :root {
-  --spacing: #{var.$spacing};
-  font-weight: 350;
-}
-
-p {
-  line-height: calc(var(--spacing) * 6.5)
+  overflow-y: scroll; // no layout shift between pages
+  font: 400 .875rem/#{var.$line} var.$font-base;
+  font-variant-ligatures: none; // keep -- and == as typed
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var.$font-base;
-  -webkit-font-smoothing: antialiased;
   --base-font: #{var.$font-base};
   --header-font: #{var.$font-header};
   --code-font: #{var.$font-code};
-}
 
-button {
-  appearance: none;
-  padding: 0;
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-header, h1, h2, h3, h4, h5, h6 {
+  display: flex;
+  flex-flow: column nowrap;
+  min-height: 100dvh; // keeps the footer at the bottom of short pages
+  padding: (var.$line * 1.5) clamp(1rem, 3vw, 3rem);
+  background-color: var(--color-bg);
   color: var(--color-text);
-  font-family: #{var.$font-header};
+  overflow-wrap: break-word;
 }
 
-h2 {
-  margin-top: calc(var(--spacing) * 8);
-  margin-bottom: calc(var(--spacing) * 3);
-}
+[id="page"] {
+  width: 100%;
+  max-width: var.$prose;
+  margin: 0 auto;
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr auto;
-  justify-content: center;
-  min-height: 100dvh;
-  grid-template-areas:
-  "banner"
-  "page"
-  "footer";
-
-  [id="page"] {
-    grid-area: page;
-    justify-self: center;
-    width: 98%;
-    min-width: 0;
-    max-width: clamp(40rem, 20vw + 20rem, 80rem);
-    height: 100%;
+  // the home page is aligned left with the navbar, except for its two lists
+  &:has(.home-columns) {
+    width: auto;
+    max-width: none;
+    margin: 0 var.$inset;
   }
+}
+
+::selection {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+
+  // links invert, like a selected item in a text-mode program
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background-color: var(--color-primary);
+    color: var(--color-bg);
+    text-decoration: none;
+  }
+}
+
+ol,
+ul {
+  list-style: none;
 }

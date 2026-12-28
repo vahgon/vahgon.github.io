@@ -1,16 +1,7 @@
-<header role="banner" id="banner">
-  <div class="banner-content">
-    <div class="title">
-      <a href="{{ "/" | relative_url }}">{{ site.title }}</a>
-    </div>
-    <nav class="nav-list">
-      <li>
-        <a{% if page.title == "Blog" or page.url contains "/blog/" %} class="curr-page" {% endif %} href="{{ "/blog" | relative_url }}">blog</a>
-      </li>
-      <li>
-        <a {% if page.title == "Projects" or page.url contains "/projects/" %} class="curr-page" {% endif %} href="{{ "/projects" | relative_url }}">projects</a>
-      </li>
-    </nav>
-  </div>
-  <div aria-hidden="true" class="head-divide"></div>
+<header id="banner">
+  <nav aria-label="Main">
+    <a {% if page.url == "/" %}aria-current="page" {% endif %}href="{{ "/" | relative_url }}">{{ site.title }}</a>
+    <a {% if page.url contains "/blog/" %}aria-current="page" {% endif %}href="{{ "/blog/" | relative_url }}">blog</a>
+    <a {% if page.url contains "/projects/" %}aria-current="page" {% endif %}href="{{ "/projects/" | relative_url }}">projects</a>
+  </nav>
 </header>

@@ -2,13 +2,19 @@
 @use 'dark';
 
 :root {
+  // every tint in both themes comes from this one hue (oklch degrees)
+  --hue: 295; // violet
+
   color-scheme: light dark;
 
   --color-bg: light-dark(var(--light-bg), var(--dark-bg));
   --color-text: light-dark(var(--light-text), var(--dark-text));
+  --color-muted: light-dark(var(--light-muted), var(--dark-muted));
   --color-header: light-dark(var(--light-header), var(--dark-header));
 
   --color-emphasis: light-dark(var(--light-emphasis), var(--dark-emphasis));
+
+  --color-border: light-dark(var(--light-border), var(--dark-border));
 
   --color-primary: light-dark(var(--light-primary), var(--dark-primary));
   --color-secondary: light-dark(var(--light-secondary), var(--dark-secondary));

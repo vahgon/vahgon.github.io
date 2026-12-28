@@ -8,6 +8,7 @@ twitter_uname: vahgonn
 github_uname:  vahgon
 linkedin_uname: mullins-ian
 
+author: vahgon
 email_str: ian [at] vahgon (dot) dev
 
 current_year: 2026
@@ -26,7 +27,14 @@ collections:
     permalink: /:categories/:title
   projects:
     output: true
-    permalink: /:collection/:name
+    permalink: /:collection/:title
+
+# the sitemap lists only the home page (see index.md), like robots.txt
+defaults:
+  - scope:
+      path: ""
+    values:
+      sitemap: false
 
 ignore_theme_config: true
 

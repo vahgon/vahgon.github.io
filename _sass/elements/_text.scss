@@ -1,0 +1,304 @@
+@use '../base/mixin' as m;
+@use '../base/vars' as v;
+
+// The empty string after each slash keeps typed decoration from being read out.
+@function repeat($char, $n: 100) {
+  $out: "";
+
+  @for $i from 1 through $n {
+    $out: $out + $char;
+  }
+
+  @return $out;
+}
+
+// a heading "underlined" with characters on the next line, exactly as wide
+@mixin underlined($char) {
+  width: fit-content;
+
+  &::after {
+    content: repeat($char) / "";
+    display: block;
+    width: 0;
+    min-width: calc(100% - 1px); // or a sliver of the next character shows
+    height: v.$line;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+@mixin rule($char) {
+  &::after {
+    content: repeat($char) / "";
+    display: block;
+    height: v.$line;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+h1 {
+  margin-bottom: v.$line;
+
+  @include underlined("=");
+}
+
+h2 {
+  margin: (v.$line * 2) 0 v.$line;
+
+  @include underlined("-");
+}
+
+// name in a fixed column, text hanging to the right of it
+.fields {
+  > div {
+    display: grid;
+    grid-template-columns: var(--name-width, 8ch) minmax(0, 1fr);
+  }
+}
+
+.projects {
+  --name-width: 14ch;
+
+  // names, halfway down their description
+  dt {
+    align-self: center;
+  }
+
+  @include m.for-size(sm) {
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dd {
+      padding-left: 4ch;
+    }
+  }
+
+  .note {
+    color: var(--color-muted);
+    font-size: .93em;
+
+    // tags; the reset in _base.scss makes everything upright
+    i {
+      font-style: italic;
+    }
+  }
+
+  > div:not(:last-child) {
+    margin-bottom: v.$line;
+  }
+}
+
+// running text, i.e. rendered Markdown shown the way it was typed
+.text {
+  > * + * {
+    margin-top: v.$line;
+  }
+
+  > h2 {
+    margin: (v.$line * 2) 0 0;
+  }
+
+  h3::before {
+    content: "### " / "";
+  }
+
+  strong::before,
+  strong::after {
+    content: "*" / "";
+  }
+
+  em::before,
+  em::after {
+    content: "_" / "";
+  }
+
+  li {
+    position: relative;
+    padding-left: 4ch;
+
+    &::before {
+      content: "*" / "";
+      position: absolute;
+      left: 2ch;
+    }
+  }
+
+  ol {
+    counter-reset: item;
+
+    > li {
+      counter-increment: item;
+
+      &::before {
+        content: counter(item) ".";
+        left: 1ch;
+      }
+    }
+  }
+
+  blockquote {
+    position: relative;
+    overflow: hidden;
+    padding-left: 2ch;
+
+    // one ">" for every line, cut off at the end of the quote
+    &::before {
+      content: repeat(">\a ", 80) / "";
+      position: absolute;
+      left: 0;
+      white-space: pre;
+    }
+
+    > * + * {
+      margin-top: v.$line;
+    }
+  }
+
+  hr {
+    border: 0;
+
+    @include rule("-");
+  }
+
+  :not(pre) > code::before,
+  :not(pre) > code::after {
+    content: "`" / "";
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    padding-right: 3ch;
+    text-align: left;
+  }
+}
+
+// Code in a box. The blank line above it has room for the button, the one below
+// for the scrollbar of long lines.
+.text pre {
+  padding: calc(#{v.$line} - 1px) 2ch;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-emphasis);
+  overflow: auto hidden;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  code {
+    display: block;
+    width: fit-content; // keeps the padding at the end of long lines
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: none;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background-color: var(--color-border);
+
+    &:hover {
+      background-color: var(--color-muted);
+    }
+  }
+
+  // Firefox
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+}
+
+// added around code by assets/js/code-popup.js
+.code {
+  position: relative;
+
+  // Not :focus-within, which a click on the scrollbar would trigger. The box also
+  // counts as hovered while the scrollbar is dragged, wherever the cursor is.
+  &:hover > pre:not(:active) + .code-buttons,
+  > .code-buttons:has(:focus-visible) {
+    opacity: 1;
+  }
+
+  // touch screens have no cursor to hover with
+  @media (hover: none) {
+    > .code-buttons {
+      opacity: 1;
+    }
+  }
+
+  // while the popup is open
+  > .code-buttons:has([aria-expanded="true"]) {
+    opacity: 0 !important;
+  }
+}
+
+// as far from the top as from the right
+.code-buttons {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 1ch;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+.code-popup {
+  position: fixed;
+  width: fit-content;
+  min-width: min(#{v.$prose}, 100vw - 4ch);
+  max-width: calc(100vw - 4ch);
+  max-height: calc(100dvh - #{v.$line * 4});
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+
+  pre {
+    max-height: inherit;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  // long code scrolls underneath
+  > .code-buttons {
+    background-color: var(--color-emphasis);
+    opacity: 1;
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / .6);
+  }
+
+  &,
+  &::backdrop {
+    animation: code-popup .2s ease;
+  }
+}
+
+@keyframes code-popup {
+  from {
+    opacity: 0;
+  }
+}
