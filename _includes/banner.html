@@ -1,7 +1,12 @@
+{%- comment %} phones have menu.html instead {% endcomment %}
 <header id="banner">
   <nav aria-label="Main">
-    <a {% if page.url == "/" %}aria-current="page" {% endif %}href="{{ "/" | relative_url }}">{{ site.title }}</a>
-    <a {% if page.url contains "/blog/" %}aria-current="page" {% endif %}href="{{ "/blog/" | relative_url }}">blog</a>
-    <a {% if page.url contains "/projects/" %}aria-current="page" {% endif %}href="{{ "/projects/" | relative_url }}">projects</a>
+    <a {% if page.url == "/" %}aria-current="page" {% endif %}href="{{ "/" | relative_url }}"><span>{{ site.title }}</span></a>
+    {%- if site.posts.size > 0 %}
+    <a {% if page.url contains "/blog/" %}aria-current="page" {% endif %}href="{{ "/blog/" | relative_url }}"><span>blog</span></a>
+    {%- endif %}
+    {%- if site.projects.size > 0 %}
+    <a {% if page.url contains "/projects/" %}aria-current="page" {% endif %}href="{{ "/projects/" | relative_url }}"><span>projects</span></a>
+    {%- endif %}
   </nav>
 </header>

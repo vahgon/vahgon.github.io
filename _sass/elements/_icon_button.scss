@@ -1,12 +1,8 @@
 // made by assets/js/copy.js
 .icon-button {
-  appearance: none;
   position: relative;
   display: block;
-  border: 0;
-  background: none;
   color: var(--color-muted);
-  cursor: pointer;
 
   &:hover,
   &:focus-visible {

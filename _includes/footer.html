@@ -1,9 +1,9 @@
 {%- comment -%} "--" on its own line starts the signature in mail and Usenet posts {%- endcomment -%}
 <footer id="footer">
   <p aria-hidden="true">--</p>
-  {%- comment %} spelled out on purpose, against crawlers; copy.js turns it into a button that copies the real address {% endcomment %}
-  <p><span class="email">{{ site.email_str }}</span></p>
   <dl>
+    {%- comment %} spelled out on purpose, against crawlers; copy.js turns it into a button that copies the real address {% endcomment %}
+    <div><dt>email</dt> <dd><span class="email">{{ site.email_str }}</span></dd></div>
     <div><dt>github</dt> <dd><a href="https://github.com/{{ site.github_uname }}">github.com/{{ site.github_uname }}</a></dd></div>
     <div><dt>work</dt> <dd><a href="https://linkedin.com/in/{{ site.linkedin_uname }}">linkedin.com/in/{{ site.linkedin_uname }}</a></dd></div>
     <div><dt>rss</dt> <dd><a href="{{ "/feed.xml" | relative_url }}">{{ site.title }}/feed.xml</a></dd></div>

@@ -1,15 +1,27 @@
+@use '../base/mixin' as m;
 @use '../base/vars' as v;
 @use '../elements/text' as t;
 
 // heading on the left, search on the same line at the right, tags below both
 .blog-header {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+
+  // below the form, which is not shown without scripts
+  @media not (scripting: none) {
+    margin-bottom: v.$line * 2;
+  }
 }
 
 .post-filter {
   display: contents;
+
+  // not left to the script: the posts would jump once it has loaded
+  @media (scripting: none) {
+    display: none;
+  }
 
   label {
     display: flex;
@@ -30,6 +42,11 @@
     caret-color: var(--color-primary);
     caret-shape: block;
 
+    // iPhones zoom in on fields with smaller text
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
+
     // an empty field looks like a blank on a form
     &:placeholder-shown,
     &:not(:focus) {
@@ -42,44 +59,126 @@
   }
 }
 
-.post-filter .tag-list {
+// Below it, on one line: the chosen tags, which open the list of all of them, and the order
+//
+//   tags >                           sort: newest oldest
+//   tags: c++, memory v              sort: newest oldest
+//
+//   [ ] c         [x] c++       [ ] debugging
+//   [x] memory    [ ] notes     [ ] tooling
+.post-options {
   display: flex;
-  flex-wrap: wrap;
   grid-column: 1 / -1;
-  gap: 0 1ch;
-  margin-bottom: v.$line;
+  justify-content: space-between;
+  gap: 2ch;
 
-  &::before {
-    content: "tags:";
-    width: 5ch;
-  }
-
-  button {
-    appearance: none;
-    padding: 0 .5ch;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible,
-    &[aria-pressed="true"] {
-      outline: none;
-      background-color: var(--color-primary);
-      color: var(--color-bg);
-    }
+  > .sort-list {
+    display: flex;
+    flex: none;
+    gap: 1ch;
+    margin-left: auto;
   }
 }
 
-$half: v.$line * .5;
-$ink: linear-gradient(var(--color-muted) 0 0) no-repeat;
+.post-filter button {
+  outline: none;
+  color: var(--color-primary);
+  text-align: left;
+
+  // boxes are as large as the highlight of selected text, see _banner.scss
+  &:enabled:is(:hover, :focus-visible, [data-sort][aria-pressed="true"]) > span {
+    @include m.inverted;
+  }
+}
+
+.post-filter [id="tag-toggle"] {
+  position: relative;
+  min-width: 0;
+  // the letters are slightly taller than a line, and would be cut off by overflow
+  margin-block: -1px;
+  padding: 1px 2ch 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // like the contents of a post
+  &::after {
+    content: ">" / "";
+    position: absolute;
+    right: 0;
+    width: 1ch;
+    text-align: center;
+  }
+
+  &[aria-expanded="true"]::after {
+    rotate: 90deg;
+  }
+
+  &:focus-visible {
+    @include m.inverted;
+  }
+}
+
+// A popup over the posts, always of the same size: tags that would leave no post are only
+// greyed out, so that nothing moves while choosing
+.tag-list {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 2;
+  display: grid;
+  // --longest is the length of the longest tag, 4 that of the brackets
+  grid-template-columns: repeat(auto-fill, calc((var(--longest) + 4) * 1ch));
+  justify-content: space-between;
+  column-gap: 1ch;
+  margin-top: v.$line * .25;
+  padding: (v.$line * .375) 1ch;
+  border: 1px solid var(--color-muted);
+  background-color: var(--color-bg);
+  white-space: nowrap;
+
+  [data-tag]::before {
+    content: "[ ] " / "";
+    color: var(--color-text);
+    white-space: pre;
+  }
+
+  [aria-pressed="true"]::before {
+    content: "[x] " / "";
+  }
+
+  :disabled {
+    cursor: default;
+    color: var(--color-muted);
+
+    &::before {
+      color: inherit;
+    }
+  }
+
+  // rows for a thumb
+  @media (pointer: coarse) {
+    button {
+      height: v.$line * 2;
+    }
+  }
+}
 
 // a blank line between posts; hidden ones leave no gap
 .post-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: v.$line;
+
+  // the full list on /blog/ is airier than the short ones on the home page
+  .site-posts & {
+    row-gap: v.$line * 1.5;
+  }
+
+  // easier to read and to tap
+  @include m.for-size(sm) {
+    font-size: 1.15rem;
+    line-height: 1.5rem;
+  }
 }
 
 // Table of contents: title, dot leader, date. The further lines of a long title
@@ -90,20 +189,26 @@ $ink: linear-gradient(var(--color-muted) 0 0) no-repeat;
 //
 // The branch is drawn, because box-drawing characters leave gaps in some fonts.
 .post-teaser {
+  // Half of what the row is wider than whole characters, so that the gaps on both sides of
+  // the dots are equal. The small extra absorbs rounding: a row of exactly 72 characters
+  // may otherwise count as 71 and almost one.
+  --half: 0px;
+  @supports (width: mod(1px, 1px)) {
+    --half: calc(mod(100% + .05ch, 1ch) / 2);
+  }
+
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: last baseline;
   gap: 1ch;
 
   &::before {
-    content: t.repeat(".") / "";
     position: absolute;
-    inset: auto 11ch 0 0;
-    height: v.$line;
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--color-muted);
+    inset: auto calc(10ch + var(--half)) 0 0;
+    height: 1lh;
     direction: rtl; // so that the dots line up between rows
+
+    @include t.leader;
   }
 
   .title {
@@ -120,31 +225,53 @@ $ink: linear-gradient(var(--color-muted) 0 0) no-repeat;
       position: absolute;
       inset: auto auto 0 0;
       width: 3ch;
-      height: min(100% - #{v.$line}, (100% - #{v.$line}) * 100);
+      height: min(100% - 1lh, (100% - 1lh) * 100);
       background:
-        $ink left .5ch bottom #{$half} / 1px calc(100% - #{$half} - 4px),
-        $ink left .5ch bottom #{$half} / 1.5ch 1px,
+        v.$ink left .5ch bottom .5lh / 1px calc(100% - .5lh - 4px),
+        v.$ink left .5ch bottom .5lh / 1.5ch 1px,
         var(--color-bg);
     }
   }
 
-  // covers the leader behind it, plus one character; only the middle of each
-  // line, so that the underline of the line above stays visible
-  a {
+  // Covers the leader behind it, plus the gap before the first dot. Only
+  // the middle of each line, so that the underline of the line above stays visible.
+  a,
+  .name {
     position: relative;
     z-index: 1;
-    padding-right: 1ch;
+    padding-right: calc(1ch + var(--half));
     background: linear-gradient(var(--color-bg) 0 0) 0 62% / 100% 60% no-repeat;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
 
+    // still covers that gap, or a dot would appear
     &:hover,
     &:focus-visible {
-      background: var(--color-primary) content-box;
+      background:
+        linear-gradient(var(--color-primary) 0 0) content-box,
+        linear-gradient(var(--color-bg) 0 0) 0 62% / 100% 60% no-repeat;
     }
   }
 
+  // ten characters, together as wide as nine of the title's, so that the dots still fit
   time {
     flex: none;
+    font-size: .9em;
+    line-height: 1;
+  }
+
+  // of a project; unlike dates not all equally wide, so they cover the dots
+  .tags {
+    position: relative;
+    flex: none;
+    margin-left: calc(-1 * var(--half));
+    padding-left: calc(1ch + var(--half));
+    background-color: var(--color-bg);
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  &:has(.tags)::before {
+    right: var(--half);
   }
 }

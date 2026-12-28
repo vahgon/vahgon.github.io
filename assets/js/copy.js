@@ -47,8 +47,18 @@ if (email && navigator.clipboard) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'email';
-  button.textContent = text;
+  // carries the look of a link: its box is as high as that of real links, which
+  // the one of a button is not
+  const label = document.createElement('span');
+  label.textContent = text;
+  button.append(label);
+
+  // the small popup above it; a status, so that screen readers announce it
+  const popup = document.createElement('span');
+  popup.className = 'copied-popup';
+  popup.setAttribute('role', 'status');
   email.replaceWith(button);
+  button.after(popup);
 
   let timer;
   button.addEventListener('click', async () => {
@@ -58,13 +68,14 @@ if (email && navigator.clipboard) {
     } catch {
       return;
     }
-    button.style.minWidth = `${button.offsetWidth}px`; // same size with the shorter text
-    button.textContent = 'copied to clipboard';
-    button.classList.add('copied');
+    popup.textContent = 'copied';
+    popup.classList.remove('leaving');
+    popup.classList.add('visible');
     clearTimeout(timer);
     timer = setTimeout(() => {
-      button.textContent = text;
-      button.classList.remove('copied');
+      popup.classList.replace('visible', 'leaving');
+      // emptied after the fade, so that the next click is announced again
+      timer = setTimeout(() => popup.replaceChildren(), 500);
     }, 1500);
   });
 }

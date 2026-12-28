@@ -6,31 +6,66 @@
   padding-top: v.$line * 3;
   text-align: center;
 
-  // copies the address, see copy.js; looks like the links in _base.scss
+  // the two dashes are decoration: not selectable, and no text cursor
+  > p {
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  // _base.scss
   button.email {
-    appearance: none;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    text-decoration: underline 1px;
-    text-underline-offset: .2em;
-    cursor: pointer;
+    span {
+      color: var(--color-primary);
+      text-decoration: underline 1px;
+      text-underline-offset: .2em;
+    }
 
     &:hover,
     &:focus-visible {
       outline: none;
-      background-color: var(--color-primary);
-      color: var(--color-bg);
-      text-decoration: none;
+
+      span {
+        text-decoration: none;
+
+        @include m.inverted;
+      }
+    }
+  }
+
+  .copied-popup {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    padding: 2px 1.5ch 4px; // more below, for the tail of the "p"
+    border-radius: 4px;
+    background-color: var(--color-primary);
+    color: var(--color-bg);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, .75rem) scale(.6);
+    transition: opacity .2s ease, transform .2s ease;
+
+    &.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      transition: opacity .1s ease, transform .4s cubic-bezier(.3, 1.9, .5, 1);
     }
 
-    // plain text while it says "copied to clipboard", also under the cursor
-    &.copied {
-      background: none;
-      color: inherit;
-      text-decoration: none;
-      cursor: default;
+    &.leaving {
+      transition: none;
+      animation: copied-leave .45s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copied-popup,
+    .copied-popup.visible,
+    .copied-popup.leaving {
+      transform: translate(-50%, 0);
+      transition: opacity .2s ease;
+      animation: none;
     }
   }
 
@@ -39,15 +74,46 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 0 3ch;
-    margin-top: v.$line;
 
     @include m.for-size(md) {
       flex-flow: column nowrap;
+      gap: v.$line * .5; // easier to tap
+    }
+  }
+
+  // the email address on a line of its own
+  div:first-child {
+    position: relative; // for the popup
+    flex-basis: 100%;
+    margin-bottom: v.$line;
+
+    @include m.for-size(md) {
+      flex-basis: auto;
+      margin-bottom: 0;
     }
   }
 
   dt,
   dd {
     display: inline;
+  }
+}
+
+@keyframes copied-leave {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    animation-timing-function: cubic-bezier(.3, 0, .4, 1);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -.35rem) scale(.95, 1.12);
+    animation-timing-function: cubic-bezier(.6, 0, .9, .6);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, 1.1rem) scale(.55, .35);
   }
 }

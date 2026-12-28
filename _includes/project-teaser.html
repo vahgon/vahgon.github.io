@@ -1,0 +1,6 @@
+{%- comment -%} one line, like post-teaser.html, with the tags in place of the date {%- endcomment -%}
+{%- assign project = include.project -%}
+<li class="post-teaser">
+  <span class="title">{%- include project-name.html project=project -%}</span>
+  <i class="tags">{{ project.tags | join: ", " | escape }}</i>
+</li>

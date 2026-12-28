@@ -27,6 +27,23 @@ const highlighter = await createHighlighter({
   langs: ['cpp', 'c',],
 })
 
+// Options after the language of a fence: ```cpp:numbers{2,4-5} numbers the lines
+// and highlights the 2nd, 4th and 5th. Either can be left out.
+const parse = (info, file) => {
+  const lang = info.match(/^\w+/)?.[0] ?? 'text'
+  const options = info.slice(lang.length)
+  const [match, numbers, ranges] = options.match(/^(:numbers)?(?:\{([\d,-]+)\})?$/) ?? []
+  if (match === undefined && /[:{]/.test(options)) {
+    console.warn(`${file}: can't read the options in \`\`\`${info}, use e.g. \`\`\`${lang}:numbers{2,4-5}`)
+  }
+  const lines = new Set()
+  for (const range of ranges?.split(',') ?? []) {
+    const [from, to = from] = range.split('-').map(Number)
+    for (let n = from; n <= to; n++) lines.add(n)
+  }
+  return { lang, numbers: Boolean(numbers), lines }
+}
+
 // the build folder can be given as an argument
 const files = await glob('**/*.html', { cwd: process.argv[2] ?? '_site', absolute: true })
 
@@ -39,11 +56,19 @@ for (const file of files) {
 
   $('pre code[class*="language-"]').each((_, el) => {
     const $el = $(el)
-    const lang = $el.attr('class').match(/language-(\w+)/)?.[1] ?? 'text'
-    const code = $el.text()
+    const { lang, numbers, lines } = parse($el.attr('class').match(/language-(\S+)/)?.[1] ?? '', file)
+    const code = $el.text().replace(/\n$/, '') // or it counts as one more line
     const highlighted = highlighter.codeToHtml(code, {
       lang,
       theme: 'site',
+      transformers: [{
+        pre(node) {
+          if (numbers) this.addClassToHast(node, 'numbers')
+        },
+        line(node, n) {
+          if (lines.has(n)) this.addClassToHast(node, 'highlighted')
+        },
+      }],
     })
     $el.closest('pre').replaceWith(highlighted)
     changed = true

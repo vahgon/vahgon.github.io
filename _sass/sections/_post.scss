@@ -1,3 +1,4 @@
+@use '../base/mixin' as m;
 @use '../base/vars' as v;
 
 .post-header {
@@ -5,7 +6,7 @@
 
   margin-bottom: v.$line * 2;
 
-  // the one place with larger text; the underline and date keep the normal size
+  // larger than any other text, except for the underline
   h1 {
     margin-bottom: 0;
     font-size: 1.5rem;
@@ -15,5 +16,141 @@
       font-size: .875rem;
       line-height: v.$line;
     }
+  }
+}
+
+// Table of contents, see _includes/toc.html. Opens to a list, in which subsections
+// branch off their section:
+//
+//   Contents >
+//     Section
+//     ├─ Subsection
+//     └─ Subsection
+//     Section
+.toc {
+  $half: v.$line * .5;
+
+  margin-bottom: v.$line * 2;
+
+  // in the menu instead, see _banner.scss
+  @include m.for-phones {
+    display: none;
+  }
+
+  summary {
+    width: fit-content;
+    color: var(--color-primary);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // points down while open
+    &::after {
+      content: ">" / "";
+      display: inline-block;
+      width: 1ch;
+      margin-left: 1ch;
+      text-align: center;
+    }
+
+    // only for the keyboard; the cursor is enough for the mouse
+    &:focus-visible {
+      outline: none;
+
+      @include m.inverted;
+    }
+  }
+
+  [open] > summary::after {
+    rotate: 90deg;
+  }
+
+  ol {
+    padding-left: 2ch;
+  }
+
+  // the further lines of a long heading are indented
+  li {
+    position: relative;
+    padding: $half 0 0 2ch; // the space between entries, which the tree lines cross
+    text-indent: -2ch;
+  }
+
+  .sub {
+    --trunk: calc(#{v.$line} + 1px); // ends at the branch of the last one
+
+    padding-left: 5ch;
+
+    &:has(+ .sub) {
+      --trunk: 100%;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3ch;
+
+      @include m.branch(var(--trunk), v.$line);
+    }
+  }
+
+  // or it would touch the underline of the section
+  li:not(.sub) + .sub::before {
+    clip-path: inset(4px 0 0);
+  }
+}
+
+// links in the table of contents scroll to their section
+:root:has(.toc) {
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+[id="post-content"] {
+  position: relative;
+}
+
+// added by assets/js/toc.js, which sets the position
+.section-highlight {
+  position: absolute;
+  inset: 0 -1ch auto;
+  box-sizing: content-box;
+  margin-top: v.$line * -.25;
+  padding: (v.$line * .25) 0;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  pointer-events: none;
+  animation: section-highlight 1.8s ease-in-out forwards;
+}
+
+@keyframes section-highlight {
+  from,
+  to {
+    opacity: 0;
+  }
+
+  15%,
+  45% {
+    opacity: 1;
+  }
+}
+
+// added by assets/js/reading-progress.js, which sets the height
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2; // moves along when the menu pushes the page, see _banner.scss
+  width: 2px;
+  background-color: var(--color-primary);
+
+  @media print {
+    display: none;
   }
 }

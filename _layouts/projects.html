@@ -5,7 +5,7 @@ layout: default
 {%- if site.projects.size > 0 %}
 <dl class="fields projects">
   {%- for project in site.projects -%}
-  {%- include project-entry.html project=project full=true -%}
+  {%- include project-entry.html project=project -%}
   {%- endfor -%}
 </dl>
 {%- else %}

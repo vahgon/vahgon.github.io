@@ -1,36 +1,322 @@
+@use '../base/mixin' as m;
 @use '../base/vars' as v;
+@use '../elements/text' as t;
 
 [id="banner"] {
   margin-bottom: v.$line * 2;
 
-  nav {
+  @include m.for-phones {
+    display: none;
+  }
+
+  > nav {
     display: flex;
     align-items: baseline;
     gap: 2ch;
     padding: 0 v.$inset;
-  }
 
+    // site name on the left, sections on the right
+    a:first-child {
+      margin-right: auto;
+    }
+  }
+}
+
+// The words of a link in both menus: inverted when hovered, and in the colour of text for
+// the current page. Drawn around an inline element, which makes the box exactly as large
+// as the highlight of selected text.
+[id="banner"],
+[id="menu"] {
   a {
     --box: var(--color-primary);
 
+    background: none;
     text-decoration: none;
+
+    &:is(:hover, :focus-visible, [aria-current]) > span:first-child {
+      @include m.inverted(var(--box));
+    }
   }
 
-  // site name on the left, sections on the right
-  a:first-child {
-    margin-right: auto;
-  }
-
-  // the current page has the same box as a hovered link, in the colour of text
   [aria-current] {
     --box: var(--color-text);
   }
+}
 
-  a:hover,
-  a:focus-visible,
-  [aria-current] {
-    background-color: var(--box);
-    color: var(--color-bg);
-    box-shadow: -.5ch 0 var(--box), .5ch 0 var(--box);
+// _includes/menu.html
+//
+//   vahgon.dev
+//   ├─ blog ............. 3
+//   └─ projects ......... 5
+//
+// Lies still under the right side of the page, which follows the finger and uncovers it:
+// assets/js/menu.js sets the position during a swipe (.menu-dragging on the root), and
+// after it .menu-open or not, to which the page glides from wherever it is.
+[id="menu"],
+[id="menu-shade"],
+[id="menu-toggle"] {
+  display: none;
+}
+
+:root {
+  --menu: min(34ch, 85vw); // width
+}
+
+[id="menu"] {
+  @include m.for-phones {
+    --side: 1ch; // of the rows, beyond their text
+    --row: #{v.$line * 2.5}; // their height
+
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--menu);
+    padding: 0 v.$page-side (v.$line * .5);
+    background-color: var(--color-bg);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; // the words invert instead
+    visibility: hidden;
+    transition: visibility var(--time, 0s);
+
+    :root:is(.menu-open, .menu-dragging) & {
+      visibility: visible;
+    }
+
+    // where you are, like the prompt of a shell
+    .path {
+      flex: none;
+      margin: (v.$line * .5) 0;
+      overflow: hidden;
+      color: var(--color-muted);
+      line-height: 2; // or the tail of a "g" is cut off
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: default;
+    }
+
+    // rows are high enough for a thumb
+    a {
+      display: flex;
+      align-items: center;
+      gap: 1ch;
+      height: var(--row);
+      padding: 0 var(--side);
+    }
+
+    .root {
+      flex: none;
+      margin: 0 calc(-1 * var(--side));
+    }
+
+    .tree {
+      margin-right: calc(-1 * var(--side));
+
+      // branches lead to the middle of each row
+      li {
+        --trunk: 100%;
+
+        padding-left: 2.5ch;
+
+        @include m.branch(var(--trunk), calc(var(--row) / 2));
+
+        &:last-child {
+          --trunk: calc(var(--row) / 2);
+        }
+      }
+    }
+
+    // dots up to the number at the right
+    .count {
+      display: flex;
+      flex: 1;
+      gap: 1ch;
+      min-width: 0;
+      color: var(--color-text);
+
+      &::before {
+        flex: 1;
+        // no half dots, and equal gaps on both sides, see .post-teaser
+        margin-inline: calc(mod(100% + .05ch, 1ch) / 2);
+
+        @include t.leader;
+      }
+    }
+
+    // of a post, whose own list is hidden: plain rows, with branches to subsections
+    .contents-title {
+      flex: none;
+      margin-top: v.$line * 1.5;
+
+      @include t.underlined("-");
+    }
+
+    .contents {
+      margin: 0 calc(-1 * var(--side));
+
+      li {
+        --row: #{v.$line * 2};
+      }
+
+      .sub {
+        --trunk: calc(var(--row) / 2);
+
+        padding-left: 3ch;
+
+        @include m.branch(var(--trunk), calc(var(--row) / 2), calc(var(--side) + .5ch));
+
+        &:has(+ .sub) {
+          --trunk: 100%;
+        }
+      }
+
+      a > span {
+        overflow: clip visible; // not the underline
+        line-height: v.$line;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    // underlined where the page does it, too
+    .contents a,
+    .elsewhere a {
+      &:not(:hover, :focus-visible) > span {
+        text-decoration: underline;
+      }
+    }
+
+    .elsewhere {
+      display: flex;
+      justify-content: space-between;
+      flex: none;
+      margin: auto calc(-1 * var(--side)) 0;
+      padding-top: v.$line * 2;
+    }
+  }
+}
+
+// what moves: the page, the line for the reading progress, and an invisible layer over both,
+// which closes the menu when tapped. --time is only set while they glide, see menu.js.
+.slides {
+  @include m.for-phones {
+    transition: transform var(--time, 0s) cubic-bezier(.2, .7, .3, 1);
+
+    :root.menu-open & {
+      transform: translateX(calc(-1 * var(--menu)));
+    }
+
+    :root.menu-dragging & {
+      transition: none;
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+[id="site"] {
+  @include m.for-phones {
+    position: relative;
+    z-index: 1;
+    background-color: var(--color-bg);
+    box-shadow: 1px 0 var(--color-muted); // a line, only seen while the menu is
+  }
+}
+
+[id="menu-shade"] {
+  @include m.for-phones {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+    touch-action: none; // the page does not scroll along
+
+    :root.menu-open & {
+      pointer-events: auto;
+    }
+  }
+}
+
+// only for the keyboard and screen readers
+[id="menu-toggle"] {
+  @include m.for-phones {
+    position: fixed;
+    top: v.$line * .5;
+    left: v.$page-side;
+    z-index: 4;
+    display: block;
+    padding: 0 1ch;
+
+    @include m.inverted;
+
+    &:not(:focus-visible) {
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+// Two faint arrows that drift in from the edge of the screen, one after the other, three
+// times. Only on the first page of a visit, see menu.js, which also finds a height without
+// text.
+[id="menu-hint"] {
+  position: fixed;
+  top: 50dvh;
+  right: 1.25rem; // clear of the scrollbar
+  z-index: 2;
+  translate: 0 -50%;
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
+  animation: menu-hint 4.9s .6s; // changes nothing, but its end removes all of it
+
+  // the right one first
+  span {
+    display: inline-block;
+    opacity: 0;
+    animation: menu-hint-arrow 1.45s ease-out 1.1s 3;
+
+    &:last-child {
+      animation-delay: .9s;
+    }
+  }
+}
+
+@keyframes menu-hint {
+  to { visibility: visible; }
+}
+
+@keyframes menu-hint-arrow {
+  0% { opacity: 0; translate: .5rem; }
+  35% { opacity: .55; }
+  100% { opacity: 0; translate: -.35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [id="menu-hint"] {
+    opacity: 0;
+    animation-name: menu-hint-still;
+
+    span {
+      opacity: .55;
+      animation: none;
+    }
+  }
+
+  @keyframes menu-hint-still {
+    15%, 85% { opacity: 1; }
   }
 }

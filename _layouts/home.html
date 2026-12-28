@@ -1,6 +1,7 @@
 ---
 layout: default
 ---
+{%- assign limit = 5 -%}
 <h1 class="logo" aria-label="{{ site.title }}">
 <pre aria-hidden="true">
 {% include logo.txt %}</pre>
@@ -10,25 +11,37 @@ layout: default
 <p class="intro">
   I attempt to write c++
 </p>
-<div class="home-columns">
+{%- comment %} the rows that both lists share: the longer list, a heading and a link {% endcomment %}
+{%- assign rows = site.posts.size | at_least: site.projects.size | at_most: limit | plus: 2 %}
+<div class="home-columns" style="--rows: {{ rows }}">
 {%- if site.posts.size > 0 %}
 <section>
-  <h2>Posts</h2>
+  <h2>Recent posts</h2>
   <ol class="post-list">
-    {%- for post in site.posts limit: 10 -%}
+    {%- for post in site.posts limit: limit -%}
     {%- include post-teaser.html post=post -%}
     {%- endfor -%}
   </ol>
+  <p class="more"><a href="{{ "/blog/" | relative_url }}">all {{ site.posts.size }} posts</a></p>
 </section>
 {%- endif %}
 {%- if site.projects.size > 0 %}
 <section>
-  <h2>Projects</h2>
-  <dl class="fields projects">
-    {%- for project in site.projects -%}
-    {%- include project-entry.html project=project -%}
+  <h2>Recent projects</h2>
+  <ol class="post-list">
+    {%- comment %} newest first; those of the same day keep the order of /projects/ {% endcomment %}
+    {%- assign days = site.projects | sort: "date" | group_by: "date" | reverse -%}
+    {%- assign shown = 0 -%}
+    {%- for day in days -%}
+    {%- for project in day.items -%}
+    {%- if shown < limit -%}
+    {%- include project-teaser.html project=project -%}
+    {%- assign shown = shown | plus: 1 -%}
+    {%- endif -%}
     {%- endfor -%}
-  </dl>
+    {%- endfor -%}
+  </ol>
+  <p class="more"><a href="{{ "/projects/" | relative_url }}">all {{ site.projects.size }} projects</a></p>
 </section>
 {%- endif %}
 </div>

@@ -1,5 +1,6 @@
 @use '../theme/light_dark';
 
+@use 'mixin' as m;
 @use 'vars' as var;
 
 // Everything is one font at one size and weight. Hierarchy comes from typed
@@ -18,7 +19,7 @@
 }
 
 :root {
-  overflow-y: scroll; // no layout shift between pages
+  scrollbar-gutter: stable; // no layout shift between pages with and without a scrollbar
   font: 400 .875rem/#{var.$line} var.$font-base;
   font-variant-ligatures: none; // keep -- and == as typed
   -webkit-text-size-adjust: 100%;
@@ -29,13 +30,22 @@ body {
   --header-font: #{var.$font-header};
   --code-font: #{var.$font-code};
 
-  display: flex;
-  flex-flow: column nowrap;
-  min-height: 100dvh; // keeps the footer at the bottom of short pages
-  padding: (var.$line * 1.5) clamp(1rem, 3vw, 3rem);
   background-color: var(--color-bg);
   color: var(--color-text);
   overflow-wrap: break-word;
+
+  // sideways swipes are for the menu; code blocks still scroll
+  @include m.for-phones {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+// everything but the menu of phones
+[id="site"] {
+  display: flex;
+  flex-flow: column nowrap;
+  min-height: 100dvh; // keeps the footer at the bottom of short pages
+  padding: (var.$line * 1.5) var.$page-side;
 }
 
 [id="page"] {
@@ -61,14 +71,22 @@ a {
   text-underline-offset: .2em;
   text-decoration-thickness: 1px;
 
-  // links invert, like a selected item in a text-mode program
   &:hover,
   &:focus-visible {
     outline: none;
-    background-color: var(--color-primary);
-    color: var(--color-bg);
     text-decoration: none;
+
+    @include m.inverted;
   }
+}
+
+// buttons look like text
+button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 ol,

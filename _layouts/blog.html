@@ -5,21 +5,31 @@ layout: default
 <div class="site-posts">
   <div class="blog-header">
   <h1>{{ page.title }}</h1>
-  <form class="post-filter" id="post-filter" role="search" data-index="{{ "/assets/search.json" | relative_url }}" hidden>
+  <form class="post-filter" id="post-filter" role="search" data-index="{{ "/assets/search.json" | relative_url }}">
     <label>search: <input type="search" name="q" autocomplete="off" spellcheck="false"></label>
+    <div class="post-options">
+      {%- if site.tags.size > 0 %}
+      <button type="button" id="tag-toggle" aria-expanded="false" aria-controls="tag-list">tags</button>
+      {%- endif %}
+      <div class="sort-list" role="group" aria-label="Sort by date">sort:
+        <button type="button" data-sort="" aria-pressed="true"><span>newest</span></button>
+        <button type="button" data-sort="oldest" aria-pressed="false"><span>oldest</span></button>
+      </div>
+    </div>
     {%- if site.tags.size > 0 -%}
     {%- assign tag_names = "" | split: "" -%}
+    {%- assign longest = 0 -%}
     {%- for tag in site.tags -%}
       {%- assign tag_names = tag_names | push: tag[0] -%}
+      {%- if tag[0].size > longest -%}{%- assign longest = tag[0].size -%}{%- endif -%}
     {%- endfor -%}
-    {%- assign tag_names = tag_names | sort_natural -%}
-    <div class="tag-list" role="group" aria-label="Filter by tag">
-      <button type="button" data-tag="" aria-pressed="true">all</button>
+    {%- assign tag_names = tag_names | sort_natural %}
+    <div class="tag-list" id="tag-list" role="group" aria-label="Filter by tags" style="--longest: {{ longest }}" hidden>
       {%- for name in tag_names %}
-      <button type="button" data-tag="{{ name | escape }}" aria-pressed="false">{{ name | escape }}</button>
+      <button type="button" data-tag="{{ name | escape }}" aria-pressed="false"><span>{{ name | escape }}</span></button>
       {%- endfor %}
     </div>
-    {%- endif -%}
+    {%- endif %}
   </form>
   </div>
   <ol class="post-list" id="post-list">

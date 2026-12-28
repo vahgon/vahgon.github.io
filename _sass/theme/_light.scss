@@ -1,11 +1,11 @@
-// Black on white; accents tinted with --hue from _light_dark.scss.
+// Black on the lightest shade of the accent; accents tinted with --hue from _light_dark.scss.
 :root {
-  --light-bg: #fff;
+  --light-bg: hsl(from var(--light-primary) h s 97%);
   --light-text: #111;
   --light-muted: #666;
   --light-header: oklch(.3 .12 var(--hue));
 
-  --light-emphasis: oklch(.97 .011 var(--hue));
+  --light-emphasis: hsl(from var(--light-primary) h s 94%);
 
   --light-border: oklch(.8 .04 var(--hue));
 

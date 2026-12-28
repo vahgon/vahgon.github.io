@@ -16,6 +16,7 @@ layout: default
       {%- endif %}
     </dl>
   </header>
+  {%- if page.collection == "posts" %}{% include toc.html %}{% endif %}
   <div class="text" itemprop="articleBody" id="post-content">
     {{ content }}
   </div>

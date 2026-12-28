@@ -26,7 +26,15 @@ $line: 1.25rem;
 // a text file wrapped at 72 characters.
 $measure: 112ch;
 
-// pulls the navbar in from the window edges on wide screens; the home page
-// starts at the same left edge
-$inset: clamp(0px, 10vw - 5rem, 7rem);
 $prose: 72ch;
+
+// the space beside the page
+$page-side: clamp(1rem, 3vw, 3rem);
+
+// pulls the navbar in from the window edges, 40% of the way to the column of text (which
+// is 43.2rem wide); the home page starts at the same left edge
+$inset: max(0px, (50vw - 21.6rem - $page-side) * .4);
+
+// Background layer for drawing the branches of a tree, whose box-drawing characters
+// would leave gaps in some fonts.
+$ink: linear-gradient(var(--color-muted) 0 0) no-repeat;

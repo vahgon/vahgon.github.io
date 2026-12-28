@@ -37,8 +37,18 @@
   }
 }
 
+// dots between a name and what belongs to it; where they go is up to the caller
+@mixin leader {
+  content: repeat("\b7") / ""; // middle dots, halfway up the text beside them
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-muted);
+  opacity: .65;
+}
+
 h1 {
   margin-bottom: v.$line;
+  font-weight: bold;
 
   @include underlined("=");
 }
@@ -96,12 +106,49 @@ h2 {
     margin-top: v.$line;
   }
 
-  > h2 {
-    margin: (v.$line * 2) 0 0;
+  // Sections, from # to ####. Each level loses something: the larger text and the
+  // line across the column, then the line under the words, then the weight. Only
+  // the title of the page has a double line.
+  > :is(h1, h2, h3, h4, h5, h6) {
+    margin-bottom: 0;
+    font-weight: bold;
+    scroll-margin-top: v.$line; // when jumped to from the table of contents
+
+    &:first-child {
+      margin-top: 0;
+    }
   }
 
-  h3::before {
-    content: "### " / "";
+  > h1 {
+    width: auto;
+    margin-top: v.$line * 2;
+    font-size: 1.25rem;
+    line-height: v.$line * 1.5;
+
+    &::after {
+      content: repeat("-") / "";
+      font-size: 1rem;
+      line-height: v.$line;
+    }
+  }
+
+  > h2 {
+    margin-top: v.$line * 2;
+  }
+
+  // the lower the level, the closer to the text below it
+  > h2 + :not(h1, h2) {
+    margin-top: v.$line * .5;
+  }
+
+  > :is(h3, h4, h5, h6) + :is(p, ul, ol) {
+    margin-top: v.$line * .25;
+  }
+
+  > :is(h4, h5, h6) {
+    color: var(--color-muted);
+    font-weight: normal;
+    font-style: italic;
   }
 
   strong::before,
@@ -200,6 +247,58 @@ h2 {
   code {
     display: block;
     width: fit-content; // keeps the padding at the end of long lines
+    min-width: 100%;
+  }
+
+  --highlight: color-mix(in oklab, var(--color-primary) 12%, var(--color-emphasis));
+
+  // the colors of code on a highlighted line, a bit stronger to stay readable
+  @each $color in muted, primary, secondary, tertiary {
+    --strong-#{$color}: color-mix(in oklab, var(--color-#{$color}) 80%, var(--color-text));
+  }
+
+  // ```cpp:numbers{2,4-5}, see scripts/highlighting.mjs
+  .highlighted {
+    @each $color in muted, primary, secondary, tertiary {
+      --color-#{$color}: var(--strong-#{$color});
+    }
+
+    display: inline-block;
+    width: calc(100% + 4ch);
+    min-height: v.$line;
+    margin: 0 -2ch;
+    padding: 0 2ch;
+    vertical-align: top;
+    // the bar is not a shadow, which bleeds along the edges when the page is zoomed
+    background: linear-gradient(var(--color-primary) 0 0) left / 2px 100% no-repeat var(--highlight);
+  }
+
+  // The numbers stay in place while the code scrolls underneath. They are not part
+  // of the text, so they are neither selected nor copied.
+  &.numbers {
+    counter-reset: line;
+
+    .line {
+      counter-increment: line;
+
+      &::before {
+        content: counter(line) / "";
+        position: sticky;
+        left: -2ch; // browsers count from inside the padding
+        display: inline-block;
+        width: 5ch;
+        margin: 0 1ch 0 -2ch;
+        padding-right: 1ch;
+        background-color: var(--color-emphasis);
+        color: var(--color-muted);
+        text-align: right;
+      }
+    }
+
+    .highlighted::before {
+      background: inherit;
+      color: var(--color-primary);
+    }
   }
 
   &::-webkit-scrollbar {
@@ -231,6 +330,15 @@ h2 {
 .code {
   position: relative;
 
+  // replaced by .scrollbar
+  > pre {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   // Not :focus-within, which a click on the scrollbar would trigger. The box also
   // counts as hovered while the scrollbar is dragged, wherever the cursor is.
   &:hover > pre:not(:active) + .code-buttons,
@@ -245,9 +353,83 @@ h2 {
     }
   }
 
-  // while the popup is open
-  > .code-buttons:has([aria-expanded="true"]) {
+  // while the popup is open, or the scrollbar dragged
+  > .code-buttons:has([aria-expanded="true"]),
+  &:not(.code-popup):has(> .scrollbar:active) > .code-buttons {
     opacity: 0 !important;
+  }
+}
+
+// See code-popup.js. Almost the whole blank line can be grabbed; the visible track
+// and thumb are thinner, and the thumb grows under the cursor. The sizes are odd
+// multiples of --px, a whole number of screen pixels at any zoom, or the browser
+// would round track and thumb differently and the thumb would not be centered.
+.scrollbar {
+  --thumb: calc(3 * var(--px, 1px));
+
+  position: absolute;
+  inset: auto 2ch 2px;
+  height: calc(15 * var(--px, 1px));
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+
+  &:hover,
+  &:active {
+    --thumb: calc(5 * var(--px, 1px));
+  }
+
+  // the track
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(7 * var(--px, 1px)) 0;
+    background-color: var(--color-border);
+  }
+
+  // as high as the bar, so that it can't be missed
+  > div {
+    position: relative;
+    flex: none;
+    display: grid;
+    align-items: center;
+    height: 100%;
+
+    &::before {
+      content: "";
+      height: var(--thumb);
+      border-radius: 3px;
+      background-color: var(--color-muted);
+      transition: height .15s ease, background-color .15s ease;
+    }
+  }
+
+  &:hover > div::before,
+  &:active > div::before {
+    background-color: var(--color-primary);
+  }
+
+  &.vertical {
+    inset: calc(#{v.$line} * 1.5) 2px v.$line auto;
+    width: calc(15 * var(--px, 1px));
+    height: auto;
+    flex-direction: column;
+
+    &::before {
+      inset: 0 calc(7 * var(--px, 1px));
+    }
+
+    > div {
+      width: 100%;
+      justify-items: center;
+
+      &::before {
+        width: var(--thumb);
+        height: 100%;
+        transition-property: width, background-color;
+      }
+    }
   }
 }
 
@@ -285,6 +467,10 @@ h2 {
   > .code-buttons {
     background-color: var(--color-emphasis);
     opacity: 1;
+  }
+
+  > .scrollbar {
+    background-color: var(--color-emphasis);
   }
 
   &::backdrop {

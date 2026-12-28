@@ -1,0 +1,10 @@
+{%- comment -%} links to the repo, or else to the project's own page if that has text {%- endcomment -%}
+{%- assign project = include.project -%}
+{%- assign body = project.content | strip -%}
+{%- if project.repo and project.private != true -%}
+<a href="https://github.com/{{ project.repo }}">{{ project.title | escape }}</a>
+{%- elsif body != "" -%}
+<a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a>
+{%- else -%}
+<span class="name">{{ project.title | escape }}</span>
+{%- endif -%}

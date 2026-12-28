@@ -1,0 +1,26 @@
+{%- comment -%}
+The menu of phones: the site as a tree of files. It lies under the right side of the page
+(#site), which a swipe pushes away. "Phones" is the media query of the mixin in
+_sass/base/_mixin.scss, and the same one in assets/js/menu.js.
+{%- endcomment %}
+  {%- comment %} only seen when focused, for those who can't swipe {% endcomment %}
+  <button id="menu-toggle" type="button" aria-controls="menu" aria-expanded="false">menu</button>
+  <nav id="menu" aria-label="Main" inert>
+    <p class="path" aria-hidden="true">~{{ page.url }}</p>
+    <a class="root" {% if page.url == "/" %}aria-current="page" {% endif %}href="{{ "/" | relative_url }}"><span>{{ site.title }}</span></a>
+    <ul class="tree">
+      {%- if site.posts.size > 0 %}
+      <li><a {% if page.url contains "/blog/" %}aria-current="page" {% endif %}href="{{ "/blog/" | relative_url }}"><span>blog</span> <span class="count">{{ site.posts.size }}</span></a></li>
+      {%- endif %}
+      {%- if site.projects.size > 0 %}
+      <li><a {% if page.url contains "/projects/" %}aria-current="page" {% endif %}href="{{ "/projects/" | relative_url }}"><span>projects</span> <span class="count">{{ site.projects.size }}</span></a></li>
+      {%- endif %}
+    </ul>
+    {%- if page.collection == "posts" %}{% include toc.html menu=true %}{% endif %}
+    <p class="elsewhere">
+      <a href="https://github.com/{{ site.github_uname }}"><span>github</span></a>
+      <a href="https://linkedin.com/in/{{ site.linkedin_uname }}"><span>linkedin</span></a>
+      <a href="{{ "/feed.xml" | relative_url }}"><span>rss</span></a>
+    </p>
+  </nav>
+  <div id="menu-shade" class="slides"></div>

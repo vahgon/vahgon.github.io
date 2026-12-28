@@ -1,0 +1,36 @@
+{%- comment -%}
+Table of contents: links to the # and ## headings of a post, whose ids kramdown
+makes from their text. Shown from two headings on. Code can't be mistaken for a
+heading, since its "<" is escaped. A ## below a # is a "sub". Closed at first in the
+post itself; narrow screens show it in the menu instead (menu.html, with menu=true).
+{%- endcomment -%}
+{%- assign count = 0 -%}
+{%- assign sub = "" -%}
+{%- capture entries -%}
+  {%- assign parts = content | split: "<h" -%}
+  {%- for part in parts offset: 1 -%}
+    {%- assign level = part | slice: 0, 5 -%}
+    {%- if level == "1 id=" or level == "2 id=" -%}
+      {%- assign count = count | plus: 1 -%}
+      {%- if level == "1 id=" -%}{%- assign class = "" -%}{%- assign sub = ' class="sub"' -%}{%- else -%}{%- assign class = sub -%}{%- endif -%}
+      {%- assign id = part | split: '"' -%}
+      {%- assign text = part | split: "</h" | first | prepend: "<h" | strip_html | strip %}
+      <li{{ class }}><a href="#{{ id[1] }}"><span>{{ text }}</span></a></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count > 1 and include.menu %}
+    <p class="contents-title">Contents</p>
+    <ol class="contents">
+      {{- entries }}
+    </ol>
+{%- elsif count > 1 %}
+  <nav class="toc" aria-label="Contents">
+    <details>
+      <summary>Contents</summary>
+      <ol>
+        {{- entries }}
+      </ol>
+    </details>
+  </nav>
+{%- endif -%}

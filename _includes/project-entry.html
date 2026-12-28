@@ -1,19 +1,10 @@
 {%- assign project = include.project -%}
-{%- assign body = project.content | strip -%}
 <div>
   <dt>
-    {%- if project.repo and project.private != true -%}
-    <a href="https://github.com/{{ project.repo }}">{{ project.title | escape }}</a>
-    {%- elsif body != "" -%}
-    <a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a>
-    {%- else -%}
-    {{ project.title | escape }}
-    {%- endif -%}
+    {%- include project-name.html project=project -%}
   </dt>
   <dd>
     {{ project.description | escape }}
-    {%- if include.full %}
     <p class="note"><i>{{ project.tags | join: ", " | escape }}</i>{% if project.private %}; not public yet{% endif %}</p>
-    {%- endif %}
   </dd>
 </div>

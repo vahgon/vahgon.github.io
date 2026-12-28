@@ -28,6 +28,27 @@
   }
 }
 
+// Where the side menu replaces the navbar: narrow, with a touch screen to swipe on, and
+// with scripts. The same as in assets/js/menu.js.
+@mixin for-phones {
+  @media (max-width: map.get(v.$breakpoints, sm)) and (any-pointer: coarse) and (scripting: enabled) {
+    @content;
+  }
+}
+
+// like a selected item in a text-mode program
+@mixin inverted($color: var(--color-primary)) {
+  background-color: $color;
+  color: var(--color-bg);
+}
+
+// one row of a tree: a trunk at $left, with a branch at the height $middle
+@mixin branch($trunk, $middle, $left: .5ch) {
+  background:
+    v.$ink left $left top / 1px $trunk,
+    v.$ink left $left top #{$middle} / 1.5ch 1px;
+}
+
 @mixin base-grid($colnum, $colsize,
                  $rownum, $rowsize,
                  $col-rhs: '', $row-rhs: '') {

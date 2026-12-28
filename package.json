@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "bundle": "yarn node ./scripts/build.mjs",
-    "highlight": "yarn node ./scripts/highlighting.mjs"
+    "highlight": "yarn node ./scripts/highlighting.mjs",
+    "minify": "yarn node ./scripts/minify.mjs"
   },
   "homepage": "https://github.com/vahgon/vahgon.github.io#readme",
   "bugs": {

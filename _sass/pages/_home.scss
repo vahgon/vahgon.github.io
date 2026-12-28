@@ -5,6 +5,7 @@
 // narrow screens
 .logo {
   display: flex;
+  font-weight: normal;
   flex-wrap: wrap;
   width: auto;
   // a picture, not text
@@ -32,19 +33,81 @@
   white-space: nowrap;
 }
 
+// Both lists use the same rows (--rows is set in _layouts/home.html), so that they
+// line up and end together, even if a title wraps or one list is shorter.
 .home-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 6ch;
+  gap: v.$line 6ch;
   max-width: v.$measure;
   margin: (v.$line * 2) auto 0;
 
+  section {
+    display: grid;
+    grid-row: 1 / span var(--rows);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
   h2 {
-    margin-bottom: 0;
+    margin-bottom: v.$line * -1; // no gap below
+  }
+
+  .post-list {
+    grid-row: 2 / -2;
+    grid-template-rows: subgrid;
+    align-items: end; // beside the last line of a title that wraps
+  }
+
+  .more {
+    grid-row: -2;
+  }
+
+  // A line halfway between the two lists, if there are two. As thin as the screen
+  // allows; translucent, because 1px in the full color of text looks thicker. A border,
+  // because a box this thin is rounded to nothing at some sizes and zoom levels.
+  section + section {
+    --thin: 1px;
+
+    @media (min-resolution: 2dppx) {
+      --thin: .5px;
+    }
+
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: (v.$line * 2) auto 0 -3ch; // from the top of the heading
+      border: 0 solid color-mix(in srgb, var(--color-text) 35%, transparent);
+      border-left-width: var(--thin);
+    }
   }
 
   @include m.for-size(md) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: v.$line * 2; // on top of the margin of the heading
+
+    section {
+      display: block;
+      grid-row: auto;
+    }
+
+    h2 {
+      margin-bottom: 0;
+    }
+
+    .post-list {
+      grid-template-rows: none;
+    }
+
+    .more {
+      margin-top: v.$line;
+    }
+
+    section + section::before {
+      inset: 0 0 auto;
+      border-width: var(--thin) 0 0;
+    }
   }
 }
